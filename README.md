@@ -1,6 +1,6 @@
 # donation-svelte
 
-Donation front end - splash screen, login, signup, donate and report routes.
+Donation front end - sessions, route guards and donations held in the donation-hapi API.
 
 ## Developing
 
@@ -16,4 +16,3 @@ npm run build
 ```
 
 You can preview the production build with `npm run preview`.
-# donation-svelte

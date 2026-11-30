@@ -1,6 +1,6 @@
 import axios from "axios";
-import type { Candidate, Donation } from "#lib/types/donation-types.js";
 import type { Session, User } from "#lib/types/donation-types.js";
+import type { Candidate, Donation } from "#lib/types/donation-types.js";
 
 export const donationService = {
   baseUrl: "http://localhost:4000",
@@ -36,8 +36,8 @@ export const donationService = {
       return null;
     }
   },
-  
-    async donate(donation: Donation, token: string) {
+
+  async donate(donation: Donation, token: string) {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
       const response = await axios.post(

@@ -16,6 +16,7 @@
       loggedInUser.name = session.name;
       loggedInUser.token = session.token;
       loggedInUser._id = session._id;
+      localStorage.donation = JSON.stringify(loggedInUser);
       goto("/donate");
     } else {
       email = "";

@@ -1,10 +1,8 @@
 <script lang="ts">
-  import { loggedInUser } from "#lib/runes.svelte.js";
+  import { currentCandidates, loggedInUser } from "#lib/runes.svelte.js";
   import { donationService } from "#lib/services/donation-service.js";
-  import type { Candidate, Donation } from "#lib/types/donation-types.js";
+  import type { Donation } from "#lib/types/donation-types.js";
   import Coordinates from "#lib/ui/Coordinates.svelte";
-
-  let { candidateList = [] }: { candidateList: Candidate[] } = $props();
 
   let amount = $state(0);
   let lat = $state(52.160858);
@@ -16,7 +14,9 @@
 
   async function donate() {
     if (selectedCandidate && amount && selectedMethod) {
-      const candidate = candidateList.find((candidate) => candidate._id === selectedCandidate);
+      const candidate = currentCandidates.candidates.find(
+        (candidate) => candidate._id === selectedCandidate
+      );
       if (candidate) {
         const donation: Donation = {
           amount: amount,
@@ -56,7 +56,7 @@
     <label class="label" for="candidate">Select Candidate:</label>
     <div class="select">
       <select id="candidate" bind:value={selectedCandidate}>
-        {#each candidateList as candidate (candidate._id)}
+        {#each currentCandidates.candidates as candidate (candidate._id)}
           <option value={candidate._id}>{candidate.lastName}, {candidate.firstName}</option>
         {/each}
       </select>

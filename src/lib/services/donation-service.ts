@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { Session, User } from "#lib/types/donation-types.js";
 import type { Candidate, Donation } from "#lib/types/donation-types.js";
+import { currentDonations, currentCandidates, loggedInUser } from "#lib/runes.svelte.js";
 
 export const donationService = {
   baseUrl: "http://localhost:4000",
@@ -28,12 +29,51 @@ export const donationService = {
           token: response.data.token,
           _id: response.data._id
         };
+        this.saveSession(session, email);
+        await this.refreshDonationInfo();
         return session;
       }
       return null;
     } catch (error) {
       console.log(error);
       return null;
+    }
+  },
+
+  saveSession(session: Session, email: string) {
+    loggedInUser.email = email;
+    loggedInUser.name = session.name;
+    loggedInUser.token = session.token;
+    loggedInUser._id = session._id;
+    localStorage.donation = JSON.stringify(loggedInUser);
+  },
+
+  async restoreSession() {
+    const savedLoggedInUser = localStorage.donation;
+    if (savedLoggedInUser) {
+      const session = JSON.parse(savedLoggedInUser);
+      loggedInUser.email = session.email;
+      loggedInUser.name = session.name;
+      loggedInUser.token = session.token;
+      loggedInUser._id = session._id;
+    }
+    await this.refreshDonationInfo();
+  },
+
+  clearSession() {
+    currentDonations.donations = [];
+    currentCandidates.candidates = [];
+    loggedInUser.email = "";
+    loggedInUser.name = "";
+    loggedInUser.token = "";
+    loggedInUser._id = "";
+    localStorage.removeItem("donation");
+  },
+
+  async refreshDonationInfo() {
+    if (loggedInUser.token) {
+      currentDonations.donations = await this.getDonations(loggedInUser.token);
+      currentCandidates.candidates = await this.getCandidates(loggedInUser.token);
     }
   },
 
@@ -44,6 +84,7 @@ export const donationService = {
         this.baseUrl + "/api/candidates/" + donation.candidate + "/donations",
         donation
       );
+      await this.refreshDonationInfo();
       return response.status == 200;
     } catch (error) {
       console.log(error);

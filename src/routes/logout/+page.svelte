@@ -1,11 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { loggedInUser } from "#lib/runes.svelte.js";
+  import { donationService } from "#lib/services/donation-service.js";
 
-  loggedInUser.email = "";
-  loggedInUser.name = "";
-  loggedInUser.token = "";
-  loggedInUser._id = "";
-  localStorage.removeItem("donation");
+  donationService.clearSession();
   goto("/");
 </script>

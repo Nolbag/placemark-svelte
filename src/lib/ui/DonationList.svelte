@@ -1,5 +1,13 @@
 <script lang="ts">
-  let { donations } = $props();
+  import { currentDonations } from "#lib/runes.svelte.js";
+  import type { Donation } from "#lib/types/donation-types.js";
+
+  function candidateName(donation: Donation) {
+    if (typeof donation.candidate === "string") {
+      return donation.candidate;
+    }
+    return `${donation.candidate.lastName}, ${donation.candidate.firstName}`;
+  }
 </script>
 
 <table class="table is-fullwidth">
@@ -12,7 +20,7 @@
     </tr>
   </thead>
   <tbody>
-    {#each donations as donation (donation._id)}
+    {#each currentDonations.donations as donation (donation._id)}
       <tr>
         <td>
           {donation.amount}
@@ -21,7 +29,7 @@
           {donation.method}
         </td>
         <td>
-          {donation.candidate.lastName}, {donation.candidate.firstName}
+          {candidateName(donation)}
         </td>
         <td>
           {donation.donor}

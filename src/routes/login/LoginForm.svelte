@@ -1,6 +1,5 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { loggedInUser } from "#lib/runes.svelte.js";
   import { donationService } from "#lib/services/donation-service.js";
   import Message from "#lib/ui/Message.svelte";
   import UserCredentials from "#lib/ui/UserCredentials.svelte";
@@ -12,11 +11,6 @@
   async function login() {
     const session = await donationService.login(email, password);
     if (session) {
-      loggedInUser.email = email;
-      loggedInUser.name = session.name;
-      loggedInUser.token = session.token;
-      loggedInUser._id = session._id;
-      localStorage.donation = JSON.stringify(loggedInUser);
       goto("/donate");
     } else {
       email = "";

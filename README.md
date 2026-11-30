@@ -1,6 +1,6 @@
 # donation-svelte
 
-Donation front end - client state held in Svelte runes, visualised with Frappe charts.
+Donation front end - client state held in Svelte runes, visualised with Frappe charts and Leaflet maps.
 
 ## Developing
 

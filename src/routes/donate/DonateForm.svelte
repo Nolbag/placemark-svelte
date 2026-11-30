@@ -4,6 +4,8 @@
   import type { Donation } from "#lib/types/donation-types.js";
   import Coordinates from "#lib/ui/Coordinates.svelte";
 
+  let { donationEvent }: { donationEvent?: (donation: Donation) => void } = $props();
+
   let amount = $state(0);
   let lat = $state(52.160858);
   let lng = $state(-7.15242);
@@ -31,6 +33,7 @@
           message = "Donation not completed - some error occurred";
           return;
         }
+        if (donationEvent) donationEvent(donation);
         message = `Thanks! You donated ${amount} to ${candidate.firstName} ${candidate.lastName}`;
       }
     } else {

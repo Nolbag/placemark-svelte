@@ -1,5 +1,7 @@
-import { currentDataSets } from "#lib/runes.svelte.js";
+import { currentDataSets, loggedInUser } from "#lib/runes.svelte.js";
+import { donationService } from "#lib/services/donation-service.js";
 import type { Candidate, Donation } from "#lib/types/donation-types.js";
+import type LeafletMap from "#lib/ui/LeafletMap.svelte";
 
 export function computeByMethod(donationList: Donation[]) {
   currentDataSets.donationsByMethod.datasets[0].values = [0, 0];
@@ -29,4 +31,17 @@ export function computeByCandidate(donationList: Donation[], candidates: Candida
       }
     });
   });
+}
+
+export async function refreshDonationMap(map: LeafletMap) {
+  if (!loggedInUser.token) await donationService.restoreSession();
+  const donations = await donationService.getDonations(loggedInUser.token);
+  donations.forEach((donation: Donation) => {
+    if (typeof donation.candidate !== "string") {
+      const popup = `${donation.candidate.firstName} ${donation.candidate.lastName}: €${donation.amount}`;
+      map.addMarker(donation.lat, donation.lng, popup);
+    }
+  });
+  const lastDonation = donations[donations.length - 1];
+  if (lastDonation) map.moveTo(lastDonation.lat, lastDonation.lng);
 }

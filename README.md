@@ -1,6 +1,6 @@
 # donation-svelte
 
-Donation front end - client state held in Svelte runes, kept in step with the donation-hapi API.
+Donation front end - client state held in Svelte runes, visualised with Frappe charts.
 
 ## Developing
 

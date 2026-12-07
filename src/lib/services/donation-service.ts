@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { Session, User } from "#lib/types/donation-types.js";
+import type { Session, User } from "#lib/types/placemark-types.ts";
 import type { Candidate, Donation } from "#lib/types/donation-types.js";
 import { currentDonations, currentCandidates, loggedInUser } from "#lib/runes.svelte.js";
 import { computeByCandidate, computeByMethod } from "#lib/services/donation-utils.js";

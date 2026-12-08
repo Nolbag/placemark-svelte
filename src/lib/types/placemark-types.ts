@@ -12,10 +12,23 @@ export interface User {
   _id?: string;
 }
 
+export const trailCategories = [
+  "Woodland/Forest",
+  "Hill/Mountain",
+  "Lakeside/Riverside",
+  "Bog/Moorland",
+  "Countryside/Farmland",
+  "Urban/Park",
+  "Mixed/Other"
+] as const;
+
+export type TrailCategory = (typeof trailCategories)[number];
+
 export interface Trail {
-  _id: string;
+  _id?: string;
   name: string;
-  category: string;
+  img?: string;
+  category: TrailCategory;
   format: string;
   difficulty: string;
   location: string;

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { donationService } from "#lib/services/donation-service.js";
+  import { placemarkService } from "#lib/services/placemark-service.js";
 
-  donationService.clearSession();
+  placemarkService.clearSession();
   goto("/");
 </script>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { donationService } from "#lib/services/donation-service.js";
+  import { placemarkService } from "#lib/services/placemark-service.js";
   import Message from "#lib/ui/Message.svelte";
   import UserCredentials from "#lib/ui/UserCredentials.svelte";
 
@@ -9,9 +9,9 @@
   let message = $state("");
 
   async function login() {
-    const session = await donationService.login(email, password);
+    const session = await placemarkService.login(email, password);
     if (session) {
-      goto("/donate");
+      goto("/trails");
     } else {
       email = "";
       password = "";

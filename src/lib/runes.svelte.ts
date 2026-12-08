@@ -1,4 +1,5 @@
 import type { Candidate, DataSet, Donation } from "#lib/types/donation-types.js";
+import type { Trail } from "#lib/types/placemark-types.js";
 
 export const subTitle = $state({ text: "" });
 export const loggedInUser = $state({
@@ -19,4 +20,8 @@ export const currentDataSets = $state({
     labels: [],
     datasets: [{ values: [] }]
   } as DataSet
+});
+
+export const currentTrails = $state({
+  trails: [] as Trail[]
 });

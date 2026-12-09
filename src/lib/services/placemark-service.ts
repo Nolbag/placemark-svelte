@@ -116,6 +116,18 @@ export const placemarkService = {
     }
   },
 
+  async deleteTrail(id: string, token: string): Promise<boolean> {
+    try {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}`);
+      await this.refreshTrails();
+      return response.status === 204;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  },
+
   async refreshTrails() {
     if (loggedInUser.token) {
       currentTrails.trails = await this.getTrails(loggedInUser.token);

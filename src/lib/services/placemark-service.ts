@@ -79,6 +79,17 @@ export const placemarkService = {
     }
   },
 
+  async getTrail(id: string, token: string): Promise<Trail | null> {
+    try {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+      const response = await axios.get(`${this.baseUrl}/api/trails/${id}`);
+      return response.data;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
+
   async createTrail(trail: Trail, token: string): Promise<boolean> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
@@ -87,6 +98,18 @@ export const placemarkService = {
 
       await this.refreshTrails();
       return response.status === 201;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
+  },
+
+  async updateTrail(id: string, trail: Trail, token: string): Promise<boolean> {
+    try {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+      const response = await axios.put(`${this.baseUrl}/api/trails/${id}`, trail);
+      await this.refreshTrails();
+      return response.status === 200;
     } catch (error) {
       console.log(error);
       return false;

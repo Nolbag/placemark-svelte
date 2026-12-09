@@ -34,7 +34,9 @@
             <tbody>
               {#each currentTrails.trails as trail (trail._id)}
                 <tr>
-                  <td>{trail.name}</td>
+                  <td>
+                    <a href={`/trails/${trail._id}`}>{trail.name}</a>
+                  </td>
                   <td>{trail.category}</td>
                   <td>{trail.format}</td>
                   <td>{trail.difficulty}</td>

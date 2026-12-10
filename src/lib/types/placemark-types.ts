@@ -30,7 +30,7 @@ export interface Trail {
   img?: string;
   category: TrailCategory;
   format: string;
-  difficulty: string;
+  difficulty: TrailDifficulty;
   location: string;
   latitude: number;
   longitude: number;
@@ -38,3 +38,7 @@ export interface Trail {
   duration: number;
   userid?: string;
 }
+
+export const trailDifficulties = ["Easy", "Moderate", "Challenging"] as const;
+
+export type TrailDifficulty = (typeof trailDifficulties)[number];

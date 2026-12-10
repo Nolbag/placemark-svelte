@@ -1,7 +1,13 @@
 <script lang="ts">
   import { loggedInUser } from "#lib/runes.svelte.js";
   import { placemarkService } from "#lib/services/placemark-service.js";
-  import { trailCategories, type Trail, type TrailCategory } from "#lib/types/placemark-types.js";
+  import {
+    trailCategories,
+    trailDifficulties,
+    type Trail,
+    type TrailCategory,
+    type TrailDifficulty
+  } from "#lib/types/placemark-types.js";
 
   let {
     name = $bindable(""),
@@ -20,7 +26,7 @@
     name?: string;
     category?: TrailCategory | "";
     format?: string;
-    difficulty?: string;
+    difficulty?: TrailDifficulty | "";
     location?: string;
     latitude?: number;
     longitude?: number;
@@ -96,7 +102,14 @@
 
 <div class="field">
   <label class="label" for="difficulty">Difficulty</label>
-  <input class="input" id="difficulty" bind:value={difficulty} />
+  <div class="select is-fullwidth">
+    <select id="difficulty" bind:value={difficulty}>
+      <option value="">Select difficulty</option>
+      {#each trailDifficulties as option (option)}
+        <option value={option}>{option}</option>
+      {/each}
+    </select>
+  </div>
 </div>
 
 <div class="field">

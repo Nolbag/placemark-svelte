@@ -14,7 +14,7 @@
   let editName = $state("");
   let editCategory = $state<TrailCategory | "">("");
   let editFormat = $state("");
-  let editDifficulty = $state("");
+  let editDifficulty = $state<Trail["difficulty"] | "">("");
   let editLocation = $state("");
   let editLatitude = $state(0);
   let editLongitude = $state(0);

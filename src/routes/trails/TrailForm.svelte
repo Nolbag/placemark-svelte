@@ -3,26 +3,47 @@
   import { placemarkService } from "#lib/services/placemark-service.js";
   import { trailCategories, type Trail, type TrailCategory } from "#lib/types/placemark-types.js";
 
-  let name = $state("");
-  let category = $state<TrailCategory | "">("");
-  let format = $state("");
-  let difficulty = $state("");
-  let location = $state("");
-  let latitude = $state(0);
-  let longitude = $state(0);
-  let distance = $state(0);
-  let duration = $state(0);
+  let {
+    name = $bindable(""),
+    category = $bindable(""),
+    format = $bindable(""),
+    difficulty = $bindable(""),
+    location = $bindable(""),
+    latitude = $bindable(0),
+    longitude = $bindable(0),
+    distance = $bindable(0),
+    duration = $bindable(0),
+    trailId,
+    userid,
+    trailEvent
+  }: {
+    name?: string;
+    category?: TrailCategory | "";
+    format?: string;
+    difficulty?: string;
+    location?: string;
+    latitude?: number;
+    longitude?: number;
+    distance?: number;
+    duration?: number;
+    trailId?: string;
+    userid?: string;
+    trailEvent?: (trail: Trail) => void;
+  } = $props();
+
   let message = $state("");
 
-  async function createTrail() {
-    if (!name || !category || !format || !difficulty || !location) {
+  async function saveTrail() {
+    const selectedCategory = category;
+
+    if (!name || !selectedCategory || !format || !difficulty || !location) {
       message = "Please complete all trail details";
       return;
     }
 
-    const trail: Trail = {
+    const savedTrail: Trail = {
       name,
-      category,
+      category: selectedCategory,
       format,
       difficulty,
       location,
@@ -30,10 +51,23 @@
       longitude,
       distance,
       duration,
-      userid: loggedInUser._id
+      userid: userid ?? loggedInUser._id
     };
 
-    const success = await placemarkService.createTrail(trail, loggedInUser.token);
+    if (trailId) {
+      const success = await placemarkService.updateTrail(trailId, savedTrail, loggedInUser.token);
+
+      if (success) {
+        message = "Trail updated successfully";
+        trailEvent?.({ ...savedTrail, _id: trailId });
+      } else {
+        message = "Trail could not be updated";
+      }
+
+      return;
+    }
+
+    const success = await placemarkService.createTrail(savedTrail, loggedInUser.token);
     message = success ? "Trail created successfully" : "Trail could not be created";
   }
 </script>
@@ -90,7 +124,9 @@
   <input class="input" id="duration" type="number" bind:value={duration} />
 </div>
 
-<button onclick={createTrail} class="button is-success is-fullwidth"> Add Trail </button>
+<button onclick={saveTrail} class="button is-success" class:is-fullwidth={!trailId}>
+  {trailId ? "Update Trail" : "Add Trail"}
+</button>
 
 {#if message}
   <p class="mt-4">{message}</p>

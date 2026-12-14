@@ -132,5 +132,36 @@ export const placemarkService = {
     if (loggedInUser.token) {
       currentTrails.trails = await this.getTrails(loggedInUser.token);
     }
+  },
+
+  async uploadTrailImage(id: string, image: File, token: string): Promise<Trail | null> {
+    try {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+
+      const formData = new FormData();
+      formData.append("imagefile", image);
+
+      const response = await axios.post(`${this.baseUrl}/api/trails/${id}/image`, formData);
+
+      await this.refreshTrails();
+      return response.data;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
+
+  async deleteTrailImage(id: string, token: string): Promise<boolean> {
+    try {
+      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+
+      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}/image`);
+
+      await this.refreshTrails();
+      return response.status === 204;
+    } catch (error) {
+      console.log(error);
+      return false;
+    }
   }
 };

@@ -20,6 +20,11 @@
   let editLongitude = $state(0);
   let editDistance = $state(0);
   let editDuration = $state(0);
+  let imageFiles = $state<FileList | null>(null);
+  let imageBusy = $state(false);
+  let isOwner = $derived(
+    trail !== null && loggedInUser._id !== "" && String(trail.userid) === String(loggedInUser._id)
+  );
 
   subTitle.text = "Trail Details";
 
@@ -67,6 +72,48 @@
       message = "Trail could not be deleted";
     }
   }
+
+  async function uploadImage() {
+    const id = trail?._id;
+    const image = imageFiles?.[0];
+
+    if (!id || !loggedInUser.token || !image) {
+      message = "Please choose an image first";
+      return;
+    }
+
+    imageBusy = true;
+    const updatedTrail = await placemarkService.uploadTrailImage(id, image, loggedInUser.token);
+
+    if (updatedTrail) {
+      trail = updatedTrail;
+      imageFiles = null;
+      message = "Image uploaded";
+    } else {
+      message = "Image could not be uploaded";
+    }
+
+    imageBusy = false;
+  }
+
+  async function deleteImage() {
+    const id = trail?._id;
+
+    if (!id || !loggedInUser.token) return;
+    if (!confirm("Are you sure you want to delete this image?")) return;
+
+    imageBusy = true;
+    const success = await placemarkService.deleteTrailImage(id, loggedInUser.token);
+
+    if (success && trail) {
+      trail = { ...trail, img: undefined };
+      message = "Image deleted";
+    } else {
+      message = "Image could not be deleted";
+    }
+
+    imageBusy = false;
+  }
 </script>
 
 <Card title={trail?.name ?? "Trail Details"}>
@@ -99,6 +146,39 @@
       <p><strong>Duration:</strong> {trail.duration}</p>
       <p><strong>Latitude:</strong> {trail.latitude}</p>
       <p><strong>Longitude:</strong> {trail.longitude}</p>
+      {#if trail.img}
+        <figure class="image mb-4">
+          <img src={trail.img} alt={trail.name} />
+        </figure>
+      {/if}
+
+      {#if isOwner}
+        <div class="field">
+          <label class="label" for="trail-image">Trail image</label>
+          <input
+            id="trail-image"
+            type="file"
+            accept="image/png, image/jpeg"
+            bind:files={imageFiles}
+          />
+
+          <div class="buttons mt-3">
+            <button
+              class="button is-info"
+              onclick={uploadImage}
+              disabled={imageBusy || !imageFiles?.length}
+            >
+              Upload Image
+            </button>
+
+            {#if trail.img}
+              <button class="button is-danger is-light" onclick={deleteImage} disabled={imageBusy}>
+                Delete Image
+              </button>
+            {/if}
+          </div>
+        </div>
+      {/if}
 
       <div class="buttons mt-4">
         <button onclick={startEditing} class="button is-link"> Edit Trail </button>

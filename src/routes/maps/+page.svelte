@@ -7,12 +7,24 @@
 
   subTitle.text = "Trail Map";
   let map: LeafletMap;
+  let categoryMap: LeafletMap;
 
   onMount(async () => {
     await refreshTrailMap(map);
+    await refreshTrailMap(categoryMap, true);
   });
 </script>
 
-<Card title="Trail Locations">
-  <LeafletMap height={60} bind:this={map} />
-</Card>
+<div class="columns">
+  <div class="column">
+    <Card title="Trail Locations">
+      <LeafletMap height={60} mapId="all-trails-map" bind:this={map} />
+    </Card>
+  </div>
+
+  <div class="column">
+    <Card title="Trails by Category">
+      <LeafletMap height={60} mapId="category-trails-map" bind:this={categoryMap} />
+    </Card>
+  </div>
+</div>

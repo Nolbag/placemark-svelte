@@ -26,4 +26,7 @@
   {/if}
   <UserCredentials bind:email bind:password />
   <button onclick={() => login()} class="button is-success is-fullwidth">Log In</button>
+  <a href={`${placemarkService.baseUrl}/auth/github`} class="button is-dark is-fullwidth mt-3">
+    Continue with GitHub
+  </a>
 </div>

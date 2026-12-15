@@ -22,9 +22,6 @@
   let editDuration = $state(0);
   let imageFiles = $state<FileList | null>(null);
   let imageBusy = $state(false);
-  let isOwner = $derived(
-    trail !== null && loggedInUser._id !== "" && String(trail.userid) === String(loggedInUser._id)
-  );
 
   subTitle.text = "Trail Details";
 
@@ -75,38 +72,47 @@
 
   async function uploadImage() {
     const id = trail?._id;
-    const image = imageFiles?.[0];
+    const selectedImages = imageFiles ? Array.from(imageFiles) : [];
 
-    if (!id || !loggedInUser.token || !image) {
-      message = "Please choose an image first";
+    if (!id || !loggedInUser.token || selectedImages.length === 0) {
+      message = "Please choose at least one image";
       return;
     }
 
     imageBusy = true;
-    const updatedTrail = await placemarkService.uploadTrailImage(id, image, loggedInUser.token);
+    let uploadedCount = 0;
 
-    if (updatedTrail) {
+    for (const image of selectedImages) {
+      const updatedTrail = await placemarkService.uploadTrailImage(id, image, loggedInUser.token);
+
+      if (!updatedTrail) break;
+
       trail = updatedTrail;
-      imageFiles = null;
-      message = "Image uploaded";
-    } else {
-      message = "Image could not be uploaded";
+      uploadedCount += 1;
     }
 
+    imageFiles = null;
+    message =
+      uploadedCount === selectedImages.length
+        ? `${uploadedCount} image(s) uploaded`
+        : "Some images could not be uploaded";
     imageBusy = false;
   }
 
-  async function deleteImage() {
+  async function deleteImage(publicId: string) {
     const id = trail?._id;
 
     if (!id || !loggedInUser.token) return;
     if (!confirm("Are you sure you want to delete this image?")) return;
 
     imageBusy = true;
-    const success = await placemarkService.deleteTrailImage(id, loggedInUser.token);
+    const success = await placemarkService.deleteTrailImage(id, publicId, loggedInUser.token);
 
     if (success && trail) {
-      trail = { ...trail, img: undefined };
+      trail = {
+        ...trail,
+        img: (trail.img ?? []).filter((image) => image.publicId !== publicId)
+      };
       message = "Image deleted";
     } else {
       message = "Image could not be deleted";
@@ -146,37 +152,46 @@
       <p><strong>Duration:</strong> {trail.duration}</p>
       <p><strong>Latitude:</strong> {trail.latitude}</p>
       <p><strong>Longitude:</strong> {trail.longitude}</p>
-      {#if trail.img}
-        <figure class="image mb-4">
-          <img src={trail.img} alt={trail.name} />
-        </figure>
+      {#if trail.img?.length}
+        <div class="columns is-multiline mb-4">
+          {#each trail.img as image (image.publicId)}
+            <div class="column is-one-third">
+              <figure class="image">
+                <img src={image.url} alt={`${trail.name} trail image`} />
+              </figure>
+
+              {#if loggedInUser.token}
+                <button
+                  class="button is-danger is-light mt-2"
+                  onclick={() => deleteImage(image.publicId)}
+                  disabled={imageBusy}
+                >
+                  Delete Image
+                </button>
+              {/if}
+            </div>
+          {/each}
+        </div>
       {/if}
 
-      {#if isOwner}
+      {#if loggedInUser.token}
         <div class="field">
-          <label class="label" for="trail-image">Trail image</label>
+          <label class="label" for="trail-image">Trail images</label>
           <input
             id="trail-image"
             type="file"
             accept="image/png, image/jpeg"
+            multiple
             bind:files={imageFiles}
           />
 
-          <div class="buttons mt-3">
-            <button
-              class="button is-info"
-              onclick={uploadImage}
-              disabled={imageBusy || !imageFiles?.length}
-            >
-              Upload Image
-            </button>
-
-            {#if trail.img}
-              <button class="button is-danger is-light" onclick={deleteImage} disabled={imageBusy}>
-                Delete Image
-              </button>
-            {/if}
-          </div>
+          <button
+            class="button is-info mt-3"
+            onclick={uploadImage}
+            disabled={imageBusy || !imageFiles?.length}
+          >
+            Upload Images
+          </button>
         </div>
       {/if}
 

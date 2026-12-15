@@ -151,11 +151,13 @@ export const placemarkService = {
     }
   },
 
-  async deleteTrailImage(id: string, token: string): Promise<boolean> {
+  async deleteTrailImage(id: string, publicId: string, token: string): Promise<boolean> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
 
-      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}/image`);
+      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}/image`, {
+        params: { publicId }
+      });
 
       await this.refreshTrails();
       return response.status === 204;

@@ -22,12 +22,17 @@ export const trailCategories = [
   "Mixed/Other"
 ] as const;
 
+export interface TrailImage {
+  url: string;
+  publicId: string;
+}
+
 export type TrailCategory = (typeof trailCategories)[number];
 
 export interface Trail {
   _id?: string;
   name: string;
-  img?: string;
+  img?: TrailImage[];
   category: TrailCategory;
   format: string;
   difficulty: TrailDifficulty;

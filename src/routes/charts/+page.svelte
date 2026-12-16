@@ -1,30 +1,45 @@
 <script lang="ts">
+  import type { EChartsOption } from "echarts";
   import { currentTrails, subTitle } from "#lib/runes.svelte.js";
-  import Card from "#lib/ui/Card.svelte";
-  import Chart from "svelte-frappe-charts";
   import { trailCategories, trailDifficulties } from "#lib/types/placemark-types.js";
+  import Card from "#lib/ui/Card.svelte";
+  import EChart from "#lib/ui/EChart.svelte";
 
   subTitle.text = "Trail Data";
 
-  let trailsByCategory = $derived({
-    labels: [...trailCategories],
-    datasets: [
+  let trailsByCategory: EChartsOption = $derived({
+    tooltip: { trigger: "axis" },
+    xAxis: {
+      type: "category",
+      data: [...trailCategories]
+    },
+    yAxis: {
+      type: "value",
+      minInterval: 1
+    },
+    series: [
       {
-        values: trailCategories.map(
+        name: "Trails",
+        type: "bar",
+        data: trailCategories.map(
           (category) => currentTrails.trails.filter((trail) => trail.category === category).length
         )
       }
     ]
   });
 
-  let trailsByDifficulty = $derived({
-    labels: [...trailDifficulties],
-    datasets: [
+  let trailsByDifficulty: EChartsOption = $derived({
+    tooltip: { trigger: "item" },
+    legend: { bottom: 0 },
+    series: [
       {
-        values: trailDifficulties.map(
-          (difficulty) =>
-            currentTrails.trails.filter((trail) => trail.difficulty === difficulty).length
-        )
+        name: "Trails",
+        type: "pie",
+        radius: "60%",
+        data: trailDifficulties.map((difficulty) => ({
+          name: difficulty,
+          value: currentTrails.trails.filter((trail) => trail.difficulty === difficulty).length
+        }))
       }
     ]
   });
@@ -33,13 +48,13 @@
 <div class="columns">
   <div class="column">
     <Card title="Trails By Category">
-      <Chart data={trailsByCategory} type="bar" />
+      <EChart option={trailsByCategory} />
     </Card>
   </div>
 
   <div class="column has-text-centered">
     <Card title="Trails By Difficulty">
-      <Chart data={trailsByDifficulty} type="pie" />
+      <EChart option={trailsByDifficulty} />
     </Card>
   </div>
 </div>

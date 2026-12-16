@@ -1,21 +1,14 @@
 <script lang="ts">
-  import type { LayoutProps } from "./$types";
-  import { loggedInUser } from "#lib/runes.svelte.js";
-  import { placemarkService } from "#lib/services/placemark-service.js";
   import Heading from "#lib/ui/Heading.svelte";
   import Menu from "#lib/ui/Menu.svelte";
-  import { onMount } from "svelte";
+  import type { LayoutProps } from "./$types";
 
-  onMount(async () => {
-    await placemarkService.restoreSession();
-  });
-
-  let { children }: LayoutProps = $props();
+  let { data, children }: LayoutProps = $props();
 </script>
 
 <div class="container">
-  {#if loggedInUser.email}
-    <Menu />
+  {#if data.session}
+    <Menu name={data.session.name} />
     <Heading />
   {/if}
   {@render children()}

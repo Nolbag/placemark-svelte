@@ -2,6 +2,13 @@
   import Card from "#lib/ui/Card.svelte";
   import TrailForm from "./TrailForm.svelte";
   import { currentTrails, subTitle } from "#lib/runes.svelte.js";
+  import { refreshTrailState } from "#lib/services/placemark-utils.js";
+  import type { PageProps } from "./$types";
+
+  let { data }: PageProps = $props();
+
+  // svelte-ignore state_referenced_locally
+  refreshTrailState(data.trails);
 
   subTitle.text = "Trails";
 </script>

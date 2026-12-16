@@ -4,8 +4,15 @@
   import { trailCategories, trailDifficulties } from "#lib/types/placemark-types.js";
   import Card from "#lib/ui/Card.svelte";
   import EChart from "#lib/ui/EChart.svelte";
+  import { refreshTrailState } from "#lib/services/placemark-utils.js";
+  import type { PageProps } from "./$types";
 
   subTitle.text = "Trail Data";
+
+  let { data }: PageProps = $props();
+
+  // svelte-ignore state_referenced_locally
+  refreshTrailState(data.trails);
 
   let trailsByCategory: EChartsOption = $derived({
     tooltip: { trigger: "axis" },

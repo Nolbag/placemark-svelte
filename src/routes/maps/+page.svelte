@@ -1,17 +1,22 @@
 <script lang="ts">
   import { subTitle } from "#lib/runes.svelte.js";
-  import { refreshTrailMap } from "#lib/services/placemark-utils.js";
+  import { refreshTrailMap, refreshTrailState } from "#lib/services/placemark-utils.js";
   import Card from "#lib/ui/Card.svelte";
   import LeafletMap from "#lib/ui/LeafletMap.svelte";
   import { onMount } from "svelte";
+  import type { PageProps } from "./$types";
 
   subTitle.text = "Trail Map";
   let map: LeafletMap;
   let categoryMap: LeafletMap;
+  let { data }: PageProps = $props();
 
-  onMount(async () => {
-    await refreshTrailMap(map);
-    await refreshTrailMap(categoryMap, true);
+  // svelte-ignore state_referenced_locally
+  refreshTrailState(data.trails);
+
+  onMount(() => {
+    refreshTrailMap(map);
+    refreshTrailMap(categoryMap, true);
   });
 </script>
 

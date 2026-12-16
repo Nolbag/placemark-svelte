@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { loggedInUser } from "#lib/runes.svelte.js";
+  let { name = "" } = $props();
 </script>
 
 <nav class="navbar is-full-width">
@@ -16,7 +16,7 @@
         <a class="navbar-item" href="/trails">Trails</a>
         <a class="navbar-item" href="/maps">Maps</a>
         <a class="navbar-item" href="/charts">Charts</a>
-        <a class="navbar-item" href="/logout">Logout [{loggedInUser.name}]</a>
+        <a class="navbar-item" href="/logout">Logout [{name}]</a>
       </div>
     </div>
   </div>

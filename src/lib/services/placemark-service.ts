@@ -22,14 +22,11 @@ export const placemarkService = {
         password
       });
       if (response.data.success) {
-        axios.defaults.headers.common["Authorization"] = "Bearer " + response.data.token;
         const session: Session = {
           name: response.data.name,
           token: response.data.token,
           _id: response.data._id
         };
-        this.saveSession(session, email);
-        await this.refreshTrails();
         return session;
       }
       return null;
@@ -71,7 +68,9 @@ export const placemarkService = {
   async getTrails(token: string): Promise<Trail[]> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/trails`);
+      const response = await axios.get(`${this.baseUrl}/api/trails`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       return response.data;
     } catch (error) {
       console.log(error);

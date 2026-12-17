@@ -8,6 +8,6 @@ export const load: PageServerLoad = async ({ parent }) => {
   if (!session) redirect(303, "/");
 
   return {
-    trails: await placemarkService.getTrails(session.token)
+    trails: await placemarkService.getTrails()
   };
 };

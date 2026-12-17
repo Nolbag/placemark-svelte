@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({ parent }) => {
   if (!session) redirect(303, "/");
 
   return {
-    trails: await placemarkService.getTrails(session.token)
+    trails: await placemarkService.getTrails()
   };
 };
 
@@ -44,14 +44,14 @@ const create: Action = async ({ request, cookies }) => {
     userid: session._id
   };
 
-  const success = await placemarkService.createTrail(trail, session.token);
+  const success = await placemarkService.createTrail(trail);
 
   if (!success) {
     return fail(400, { message: "Trail could not be created" });
   }
 
   return {
-    trails: await placemarkService.getTrails(session.token)
+    trails: await placemarkService.getTrails()
   };
 };
 

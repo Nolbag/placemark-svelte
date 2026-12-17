@@ -1,14 +1,13 @@
-import axios from "axios";
-import type { Session, User, Trail } from "#lib/types/placemark-types.js";
-import { currentTrails, loggedInUser } from "#lib/runes.svelte.js";
+import { imageStore } from "#lib/models/image-store.js";
+import { trailStore } from "#lib/models/mongo/trail-mongo-store.js";
+import { userStore } from "#lib/models/mongo/user-store.js";
+import type { Session, Trail, User } from "#lib/types/placemark-types.js";
 
 export const placemarkService = {
-  baseUrl: "http://localhost:3000",
-
   async signup(user: User): Promise<boolean> {
     try {
-      const response = await axios.post(`${this.baseUrl}/api/users`, user);
-      return response.status === 201;
+      const newUser = await userStore.add(user);
+      return !!newUser;
     } catch (error) {
       console.log(error);
       return false;
@@ -17,18 +16,16 @@ export const placemarkService = {
 
   async login(email: string, password: string): Promise<Session | null> {
     try {
-      const response = await axios.post(`${this.baseUrl}/api/users/authenticate`, {
-        email,
-        password
-      });
-      if (response.data.success) {
-        const session: Session = {
-          name: response.data.name,
-          token: response.data.token,
-          _id: response.data._id
+      const user = await userStore.findBy(email);
+
+      if (user && user.password === password) {
+        return {
+          name: `${user.firstName} ${user.lastName}`,
+          token: user._id!.toString(),
+          _id: user._id!.toString()
         };
-        return session;
       }
+
       return null;
     } catch (error) {
       console.log(error);
@@ -36,130 +33,97 @@ export const placemarkService = {
     }
   },
 
-  saveSession(session: Session, email: string) {
-    loggedInUser.email = email;
-    loggedInUser.name = session.name;
-    loggedInUser.token = session.token;
-    loggedInUser._id = session._id;
-    localStorage.placemark = JSON.stringify(loggedInUser);
-  },
-
-  async restoreSession() {
-    const savedLoggedInUser = localStorage.placemark;
-    if (savedLoggedInUser) {
-      const session = JSON.parse(savedLoggedInUser);
-      loggedInUser.email = session.email;
-      loggedInUser.name = session.name;
-      loggedInUser.token = session.token;
-      loggedInUser._id = session._id;
-    }
-    await this.refreshTrails();
-  },
-
-  clearSession() {
-    loggedInUser.email = "";
-    loggedInUser.name = "";
-    loggedInUser.token = "";
-    loggedInUser._id = "";
-    currentTrails.trails = [];
-    localStorage.removeItem("placemark");
-  },
-
-  async getTrails(token: string): Promise<Trail[]> {
+  async getTrails(): Promise<Trail[]> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/trails`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
+      const trails = await trailStore.find();
+      return JSON.parse(JSON.stringify(trails));
     } catch (error) {
       console.log(error);
       return [];
     }
   },
 
-  async getTrail(id: string, token: string): Promise<Trail | null> {
+  async getTrail(id: string): Promise<Trail | null> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/trails/${id}`);
-      return response.data;
+      const trail = await trailStore.findOne(id);
+      return trail ? JSON.parse(JSON.stringify(trail)) : null;
     } catch (error) {
       console.log(error);
       return null;
     }
   },
 
-  async createTrail(trail: Trail, token: string): Promise<boolean> {
+  async createTrail(trail: Trail): Promise<boolean> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-
-      const response = await axios.post(`${this.baseUrl}/api/trails`, trail);
-
-      await this.refreshTrails();
-      return response.status === 201;
+      const newTrail = await trailStore.add(trail);
+      return !!newTrail;
     } catch (error) {
       console.log(error);
       return false;
     }
   },
 
-  async updateTrail(id: string, trail: Trail, token: string): Promise<boolean> {
+  async updateTrail(id: string, trail: Trail): Promise<boolean> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.put(`${this.baseUrl}/api/trails/${id}`, trail);
-      await this.refreshTrails();
-      return response.status === 200;
+      const updatedTrail = await trailStore.update(id, trail);
+      return !!updatedTrail;
     } catch (error) {
       console.log(error);
       return false;
     }
   },
 
-  async deleteTrail(id: string, token: string): Promise<boolean> {
+  async deleteTrail(id: string): Promise<boolean> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}`);
-      await this.refreshTrails();
-      return response.status === 204;
+      return await trailStore.deleteOne(id);
     } catch (error) {
       console.log(error);
       return false;
     }
   },
 
-  async refreshTrails() {
-    if (loggedInUser.token) {
-      currentTrails.trails = await this.getTrails(loggedInUser.token);
-    }
-  },
-
-  async uploadTrailImage(id: string, image: File, token: string): Promise<Trail | null> {
+  async uploadTrailImage(id: string, image: File): Promise<Trail | null> {
     try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
+      const trail = await trailStore.findOne(id);
 
-      const formData = new FormData();
-      formData.append("imagefile", image);
+      if (!trail) return null;
 
-      const response = await axios.post(`${this.baseUrl}/api/trails/${id}/image`, formData);
+      const uploadedImage = await imageStore.uploadImage(Buffer.from(await image.arrayBuffer()));
 
-      await this.refreshTrails();
-      return response.data;
-    } catch (error) {
-      console.log(error);
-      return null;
-    }
-  },
-
-  async deleteTrailImage(id: string, publicId: string, token: string): Promise<boolean> {
-    try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-
-      const response = await axios.delete(`${this.baseUrl}/api/trails/${id}/image`, {
-        params: { publicId }
+      const trailData = { ...trail };
+      delete trailData._id;
+      const updatedTrail = await trailStore.update(id, {
+        ...trailData,
+        img: [...(trail.img ?? []), uploadedImage]
       });
 
-      await this.refreshTrails();
-      return response.status === 204;
+      return updatedTrail ? JSON.parse(JSON.stringify(updatedTrail)) : null;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
+
+  async deleteTrailImage(id: string, publicId: string): Promise<boolean> {
+    try {
+      const trail = await trailStore.findOne(id);
+
+      if (!trail || !trail.img?.some((image) => image.publicId === publicId)) {
+        return false;
+      }
+
+      if (!(await imageStore.deleteImage(publicId))) {
+        return false;
+      }
+
+      const trailData = { ...trail };
+      delete trailData._id;
+      const updatedTrail = await trailStore.update(id, {
+        ...trailData,
+        img: trail.img.filter((image) => image.publicId !== publicId)
+      });
+
+      return !!updatedTrail;
     } catch (error) {
       console.log(error);
       return false;

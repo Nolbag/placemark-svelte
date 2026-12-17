@@ -1,5 +1,8 @@
 <script lang="ts">
   import SignupForm from "./SignupForm.svelte";
+  import type { PageProps } from "./$types";
+
+  let { form }: PageProps = $props();
 </script>
 
 <section class="hero is-fullheight is-default is-bold">
@@ -9,7 +12,7 @@
       <div class="columns is-vcentered">
         <div class="column is-5">
           <h1 class="title has-text-centered">Signup to Placemark</h1>
-          <SignupForm />
+          <SignupForm message={form?.message} />
         </div>
         <div class="column is-6 is-offset-1">
           <figure class="image is-4by3">

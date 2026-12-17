@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 
   if (!session) redirect(303, "/");
 
-  const trail = await placemarkService.getTrail(params.id, session.token);
+  const trail = await placemarkService.getTrail(params.id);
 
   if (!trail) error(404, "Trail not found");
 
@@ -20,8 +20,7 @@ const updateTrail: Action = async ({ request, cookies, params }) => {
 
   if (!cookieStr) redirect(303, "/");
 
-  const session = JSON.parse(cookieStr);
-  const existingTrail = await placemarkService.getTrail(params.id, session.token);
+  const existingTrail = await placemarkService.getTrail(params.id);
 
   if (!existingTrail) {
     return fail(404, { message: "Trail not found" });
@@ -51,13 +50,13 @@ const updateTrail: Action = async ({ request, cookies, params }) => {
     userid: existingTrail.userid
   };
 
-  const success = await placemarkService.updateTrail(params.id, trail, session.token);
+  const success = await placemarkService.updateTrail(params.id, trail);
 
   if (!success) {
     return fail(400, { message: "Trail could not be updated" });
   }
 
-  const updatedTrail = await placemarkService.getTrail(params.id, session.token);
+  const updatedTrail = await placemarkService.getTrail(params.id);
 
   if (!updatedTrail) {
     return fail(500, { message: "Updated trail could not be loaded" });
@@ -71,8 +70,7 @@ const deleteTrail: Action = async ({ cookies, params }) => {
 
   if (!cookieStr) redirect(303, "/");
 
-  const session = JSON.parse(cookieStr);
-  const success = await placemarkService.deleteTrail(params.id, session.token);
+  const success = await placemarkService.deleteTrail(params.id);
 
   if (!success) {
     return fail(400, { message: "Trail could not be deleted" });
@@ -86,7 +84,6 @@ const uploadImage: Action = async ({ request, cookies, params }) => {
 
   if (!cookieStr) redirect(303, "/");
 
-  const session = JSON.parse(cookieStr);
   const form = await request.formData();
   const images = form
     .getAll("imagefile")
@@ -100,7 +97,7 @@ const uploadImage: Action = async ({ request, cookies, params }) => {
   let uploadedCount = 0;
 
   for (const image of images) {
-    const uploadedTrail = await placemarkService.uploadTrailImage(params.id, image, session.token);
+    const uploadedTrail = await placemarkService.uploadTrailImage(params.id, image);
 
     if (!uploadedTrail) break;
 
@@ -124,7 +121,6 @@ const deleteImage: Action = async ({ request, cookies, params }) => {
 
   if (!cookieStr) redirect(303, "/");
 
-  const session = JSON.parse(cookieStr);
   const form = await request.formData();
   const publicId = form.get("publicId");
 
@@ -132,13 +128,13 @@ const deleteImage: Action = async ({ request, cookies, params }) => {
     return fail(400, { message: "Image could not be deleted" });
   }
 
-  const success = await placemarkService.deleteTrailImage(params.id, publicId, session.token);
+  const success = await placemarkService.deleteTrailImage(params.id, publicId);
 
   if (!success) {
     return fail(400, { message: "Image could not be deleted" });
   }
 
-  const updatedTrail = await placemarkService.getTrail(params.id, session.token);
+  const updatedTrail = await placemarkService.getTrail(params.id);
 
   if (!updatedTrail) {
     return fail(500, { message: "Updated trail could not be loaded" });

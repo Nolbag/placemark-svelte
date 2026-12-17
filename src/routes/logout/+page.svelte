@@ -1,7 +1,11 @@
 <script lang="ts">
+  import { browser } from "$app/env";
   import { goto } from "$app/navigation";
-  import { donationService } from "#lib/services/donation-service.js";
+  import { currentTrails } from "#lib/runes.svelte.js";
 
-  donationService.clearSession();
-  goto("/");
+  currentTrails.trails = [];
+
+  if (browser) {
+    goto("/", { invalidateAll: true });
+  }
 </script>

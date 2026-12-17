@@ -1,13 +1,16 @@
 <script lang="ts">
   import LoginForm from "./LoginForm.svelte";
+  import type { PageProps } from "./$types";
+
+  let { form }: PageProps = $props();
 </script>
 
 <section class="hero is-fullheight">
   <div class="hero-body">
     <div class="container">
       <div class="column is-4 is-offset-4">
-        <h3 class="title has-text-black has-text-centered">Login to DONATION</h3>
-        <LoginForm />
+        <h3 class="title has-text-black has-text-centered">Login to Placemark</h3>
+        <LoginForm message={form?.message} />
       </div>
     </div>
   </div>

@@ -1,10 +1,9 @@
 <script lang="ts">
   // import "leaflet/dist/leaflet.css";
   import { onMount } from "svelte";
-  import type { Control, Map as LeafletMap } from "leaflet";
+  import type { Control, LayerGroup, Map as LeafletMap } from "leaflet";
 
-  let { height = 80 } = $props();
-  let id = "home-map-id";
+  let { height = 80, mapId = "home-map-id" } = $props();
   let location = { lat: 53.2734, lng: -7.7783203 };
   let zoom = 8;
   let minZoom = 7;
@@ -12,7 +11,8 @@
 
   let imap: LeafletMap;
   let baseLayers: Control.LayersObject = {};
-  let overlays: Control.LayersObject = {};
+  let layerControl: Control.Layers;
+  let markerLayers: Record<string, LayerGroup> = {};
   let ready: Promise<void>;
 
   onMount(() => {
@@ -36,19 +36,33 @@
       )
     };
     const defaultLayer = baseLayers[activeLayer];
-    imap = leaflet.map(id, {
+    imap = leaflet.map(mapId, {
       center: [location.lat, location.lng],
       zoom: zoom,
       minZoom: minZoom,
       layers: [defaultLayer]
     });
-    leaflet.control.layers(baseLayers, overlays).addTo(imap);
+    layerControl = leaflet.control.layers(baseLayers, {}).addTo(imap);
   }
 
-  export async function addMarker(lat: number, lng: number, popupText: string) {
+  export async function addMarker(
+    lat: number,
+    lng: number,
+    popupText: string,
+    layerName = "Trails"
+  ) {
     await ready;
     const leaflet = await import("leaflet");
-    const marker = leaflet.marker([lat, lng]).addTo(imap);
+
+    let markerLayer = markerLayers[layerName];
+
+    if (!markerLayer) {
+      markerLayer = leaflet.layerGroup().addTo(imap);
+      markerLayers[layerName] = markerLayer;
+      layerControl.addOverlay(markerLayer, layerName);
+    }
+
+    const marker = leaflet.marker([lat, lng]).addTo(markerLayer);
     const popup = leaflet.popup({ autoClose: false, closeOnClick: false });
     popup.setContent(popupText);
     marker.bindPopup(popup);
@@ -60,4 +74,4 @@
   }
 </script>
 
-<div {id} class="box" style="height: {height}vh"></div>
+<div id={mapId} class="box" style="height: {height}vh"></div>

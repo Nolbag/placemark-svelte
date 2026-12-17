@@ -1,29 +1,19 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { donationService } from "#lib/services/donation-service.js";
+  import { enhance } from "$app/forms";
   import Message from "#lib/ui/Message.svelte";
   import UserCredentials from "#lib/ui/UserCredentials.svelte";
 
-  let email = $state("");
-  let password = $state("");
-  let message = $state("");
-
-  async function login() {
-    const session = await donationService.login(email, password);
-    if (session) {
-      goto("/donate");
-    } else {
-      email = "";
-      password = "";
-      message = "Invalid Credentials";
-    }
-  }
+  let { message = "" } = $props();
 </script>
 
 <div class="box">
   {#if message}
     <Message {message} />
   {/if}
-  <UserCredentials bind:email bind:password />
-  <button onclick={() => login()} class="button is-success is-fullwidth">Log In</button>
+
+  <form method="POST" action="?/login" use:enhance>
+    <UserCredentials />
+    <button class="button is-success is-fullwidth">Log In</button>
+    <a href="/oauth/github" class="button is-dark is-fullwidth mt-3"> Continue with GitHub </a>
+  </form>
 </div>

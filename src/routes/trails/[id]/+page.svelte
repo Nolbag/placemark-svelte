@@ -1,14 +1,15 @@
 <script lang="ts">
   import { enhance, type SubmitFunction } from "$app/forms";
+  import { onMount } from "svelte";
   import type { PageProps } from "./$types";
-  import Card from "#lib/ui/Card.svelte";
   import { subTitle } from "#lib/runes.svelte.js";
   import TrailForm from "../TrailForm.svelte";
+  import LeafletMap from "#lib/ui/LeafletMap.svelte";
   import type { Trail, TrailCategory } from "#lib/types/placemark-types.js";
 
   let { data }: PageProps = $props();
   let trail = $state<Trail | null>(null);
-
+  let trailMap = $state<LeafletMap | undefined>(undefined);
   // svelte-ignore state_referenced_locally
   trail = data.trail;
   let message = $state("");
@@ -26,6 +27,17 @@
   let imageBusy = $state(false);
 
   subTitle.text = "Trail Details";
+
+  onMount(() => {
+    void initialiseMap();
+  });
+
+  async function initialiseMap() {
+    if (!trail || !trailMap) return;
+
+    await trailMap.moveTo(trail.latitude, trail.longitude);
+    await trailMap.addMarker(trail.latitude, trail.longitude, `${trail.name}: ${trail.location}`);
+  }
 
   function startEditing() {
     if (!trail) return;
@@ -99,10 +111,59 @@
 </script>
 
 {#if trail}
-  <div class="columns is-variable is-4">
+  <div class="mb-5">
+    <a href="/trails">
+      <span class="icon is-small" aria-hidden="true">
+        <i class="fas fa-arrow-left"></i>
+      </span>
+      Back to trails
+    </a>
+  </div>
+
+  <div class="columns is-vcentered mb-4">
     <div class="column">
-      <Card title={trail.name}>
-        {#if editing}
+      <h1 class="title is-2 mb-2">{trail.name}</h1>
+      <p class="subtitle is-5 mb-0">
+        <span class="icon is-small" aria-hidden="true">
+          <i class="fas fa-map-marker-alt"></i>
+        </span>
+        {trail.location}
+      </p>
+    </div>
+
+    <div class="column is-narrow">
+      <div class="buttons">
+        <button onclick={startEditing} class="button is-link">
+          <span class="icon" aria-hidden="true">
+            <i class="fas fa-edit"></i>
+          </span>
+          <span>Edit trail</span>
+        </button>
+
+        <form method="POST" action="?/delete" onsubmit={confirmDelete}>
+          <button type="submit" class="button is-danger is-light">
+            <span class="icon" aria-hidden="true">
+              <i class="fas fa-trash"></i>
+            </span>
+            <span>Delete trail</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="tags mb-5">
+    <span class="tag is-link is-light">{trail.category}</span>
+    <span class="tag is-info is-light">{trail.format}</span>
+    <span class="tag is-warning is-light">{trail.difficulty}</span>
+  </div>
+
+  <div class="columns is-variable is-6">
+    <div class="column is-half">
+      {#if editing}
+        <div class="box">
+          <h2 class="title is-4">Edit trail</h2>
+
           <TrailForm
             bind:name={editName}
             bind:category={editCategory}
@@ -117,44 +178,86 @@
             trailEvent={trailUpdated}
           />
 
-          <div class="buttons mt-4">
-            <button onclick={() => (editing = false)} class="button is-light"> Cancel </button>
-          </div>
-        {:else}
-          <p><strong>Category:</strong> {trail.category}</p>
-          <p><strong>Format:</strong> {trail.format}</p>
-          <p><strong>Difficulty:</strong> {trail.difficulty}</p>
-          <p><strong>Location:</strong> {trail.location}</p>
-          <p><strong>Distance:</strong> {trail.distance}</p>
-          <p><strong>Duration:</strong> {trail.duration}</p>
-          <p><strong>Latitude:</strong> {trail.latitude}</p>
-          <p><strong>Longitude:</strong> {trail.longitude}</p>
+          <button type="button" onclick={() => (editing = false)} class="button is-light mt-4">
+            Cancel
+          </button>
+        </div>
+      {:else}
+        <div class="box">
+          <h2 class="title is-4">Trail information</h2>
 
-          <div class="buttons mt-4">
-            <button onclick={startEditing} class="button is-link"> Edit Trail </button>
+          <dl>
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Category</dt>
+              <dd class="level-right">{trail.category}</dd>
+            </div>
 
-            <form method="POST" action="?/delete" onsubmit={confirmDelete}>
-              <button type="submit" class="button is-danger is-light"> Delete Trail </button>
-            </form>
-          </div>
-        {/if}
-      </Card>
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Format</dt>
+              <dd class="level-right">{trail.format}</dd>
+            </div>
+
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Difficulty</dt>
+              <dd class="level-right">{trail.difficulty}</dd>
+            </div>
+
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Distance</dt>
+              <dd class="level-right">{trail.distance}</dd>
+            </div>
+
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Duration</dt>
+              <dd class="level-right">{trail.duration}</dd>
+            </div>
+
+            <div class="level is-mobile">
+              <dt class="level-left has-text-weight-semibold">Coordinates</dt>
+              <dd class="level-right">
+                {trail.latitude}, {trail.longitude}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      {/if}
+
+      <div class="box">
+        <h2 class="title is-4">Location</h2>
+        <p class="mb-4">{trail.location}</p>
+
+        <LeafletMap height={35} mapId={`trail-map-${trail._id}`} bind:this={trailMap} />
+      </div>
     </div>
 
     <div class="column">
-      <Card title="Trail Images">
+      <div class="box">
+        <h2 class="title is-4">Trail images</h2>
+
         {#if trail.img?.length}
           <div class="columns is-multiline mb-4">
             {#each trail.img as image (image.publicId)}
-              <div class="column is-one-third">
-                <figure class="image">
-                  <img src={image.url} alt={`${trail.name} trail image`} />
+              <div class="column is-half">
+                <figure class="image is-4by3 has-background-light">
+                  <img
+                    class="trail-gallery-image"
+                    src={image.url}
+                    alt={`${trail.name} trail`}
+                    width="640"
+                    height="480"
+                    loading="lazy"
+                  />
                 </figure>
+
                 <form method="POST" action="?/deleteImage" use:enhance={handleDeleteImage}>
                   <input type="hidden" name="publicId" value={image.publicId} />
 
-                  <button type="submit" class="button is-danger is-light mt-2" disabled={imageBusy}>
-                    Delete Image
+                  <button
+                    type="submit"
+                    class="button is-danger is-light is-fullwidth mt-2"
+                    disabled={imageBusy}
+                  >
+                    Delete image
                   </button>
                 </form>
               </div>
@@ -184,7 +287,9 @@
                 />
 
                 <span class="file-cta">
-                  <span class="file-icon"><i class="fas fa-upload"></i></span>
+                  <span class="file-icon" aria-hidden="true">
+                    <i class="fas fa-upload"></i>
+                  </span>
                   <span class="file-label">Choose files…</span>
                 </span>
 
@@ -197,19 +302,34 @@
             </div>
           </div>
 
-          <button type="submit" class="button is-info" disabled={imageBusy || !imageFiles?.length}>
-            Upload Images
+          <button
+            type="submit"
+            class="button is-info is-fullwidth"
+            disabled={imageBusy || !imageFiles?.length}
+          >
+            Upload images
           </button>
         </form>
 
         {#if message}
-          <p class="mt-4">{message}</p>
+          <div class="notification is-info is-light mt-4" role="status" aria-live="polite">
+            {message}
+          </div>
         {/if}
-      </Card>
+      </div>
     </div>
   </div>
 {:else}
-  <Card title="Trail Details">
+  <div class="box">
     <p>Trail not found.</p>
-  </Card>
+  </div>
 {/if}
+
+<style>
+  .trail-gallery-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+</style>

@@ -32,18 +32,18 @@ Leaflet and ECharts remain client-side. MongoDB and Cloudinary credentials are o
 
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Application landing page |
-| `/login` | Local user login and GitHub login link |
-| `/signup` | Create a local user account |
-| `/logout` | End the current session |
-| `/trails` | View and add trails |
-| `/trails/[id]` | View and edit an individual trail |
-| `/maps` | Display trails on a Leaflet map |
-| `/charts` | Display trail statistics with ECharts |
-| `/oauth/github` | Start the GitHub OAuth flow |
-| `/oauth/callback` | Complete the GitHub OAuth flow |
+| Route             | Purpose                                |
+| ----------------- | -------------------------------------- |
+| `/`               | Application landing page               |
+| `/login`          | Local user login and GitHub login link |
+| `/signup`         | Create a local user account            |
+| `/logout`         | End the current session                |
+| `/trails`         | View and add trails                    |
+| `/trails/[id]`    | View and edit an individual trail      |
+| `/maps`           | Display trails on a Leaflet map        |
+| `/charts`         | Display trail statistics with ECharts  |
+| `/oauth/github`   | Start the GitHub OAuth flow            |
+| `/oauth/callback` | Complete the GitHub OAuth flow         |
 
 ## Requirements
 
